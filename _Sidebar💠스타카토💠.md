@@ -1,0 +1,12 @@
+### 🖐️ 공통 내부 문서
+[📢 그라운드룰](https://github.com/woowacourse-teams/2024-staccato/wiki/%ED%8C%80-%EB%AC%B8%ED%99%94-%EC%9B%90%EC%B9%99)
+
+[💼 기능 명세서]
+
+[🔖 API 명세서]
+
+[🤝 GIT 컨벤션](https://wonjunyoung.notion.site/Git-Convention-666b70d9ca59445aa892d5a0bbb0dd08?pvs=4)
+### 🅰️ Android
+
+### 🅱️ Backend
+[⌨️ 코드 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%5BBE%5D-%EC%BD%94%EB%93%9C-%EC%BB%A8%EB%B2%A4%EC%85%98)
