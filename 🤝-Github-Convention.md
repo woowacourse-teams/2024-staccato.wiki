@@ -8,18 +8,25 @@
 ```
 - **main** : 항상 최신 상태로 관리한다. 이때, 최신 상태는 배포되어 있는 버전을 의미한다.
     - tag 기능으로 배포 버전을 관리한다.
+- **hotfix** : 긴급하게 처리해야할 이슈가 있을 때 main에서 브랜치를 만들어서 작업한다.
 - **develop** : 작업 시작 전 **origin** `develop` 에서 fetch, pull 받아서 **local** `develop` 최신화
+    - WHY?
+        - 개발 코드(develop)와 배포 가능 코드(main)을 구분한다.
     - `feature` 브랜치들이 모두 `develop` 브랜치에 merge 되었다면 QA를 진행한다.
     - `develop-{파트}`의 통합 테스트를 `develop`에서 수행할 수 있다. 이를 통해 `main`을 안전하게 보호할 수 있다.
     - `develop` 브랜치를 통해 오류가 확인된다면 `develop` 브랜치 내에서 수정을 진행한다.
     - QA와 테스트를 모두 통과했다면, 배포를 위해 `develop` 브랜치를 `main` 브랜치 쪽으로 merge한다.
     만일 `develop` 브랜치 내부에서 오류 수정이 진행되었을 경우 동기화를 위해 `develop-{파트}` 브랜치 쪽에도 merge를 진행한다.
 - **develop-{파트}** : 작업 시작 전 **origin** `develop`에서 fetch, pull 받아서 **local** `develop` 최신화
-    - Backend와 Android Commit 기록이 섞여서 생기는 불편함을 제거하기 위해 파트별 브랜치를 관리한다.
+    - WHY?
+        - Backend와 Android Commit 기록이 섞여서 생기는 불편함을 제거하기 위해 파트별 브랜치를 관리한다.
 - **feature** : 최신화된 **local** `develop` 에서 개인 `feature` branch를 생성해 작업 시작
-- 개인 작업 후 `feature` branch와 **local** `develop` branch를 merge한다.
-→ **origin** `feature` branch로 push 후 작업 내용 확인한다.
-→ 작업 내용이 맞다면 origin `develop-{파트}` branch로 PR(Pull Request)
+    - WHY?
+        - 기능 또는 작업 단위로 브랜치를 관리할 수 있다.
+        - 코드 충돌을 더 잘 관리하고 해결한다.
+    - 개인 작업 후 `feature` branch와 **local** `develop-{파트}` branch를 merge한다.
+        → **origin** `feature` branch로 push 후 작업 내용 확인한다.
+        → 작업 내용이 맞다면 origin `develop-{파트}` branch로 PR(Pull Request)
 
 ---
 
