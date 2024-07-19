@@ -7,7 +7,8 @@
 
 - [API 명세서]
 
-- [🤝 GIT 컨벤션](https://wonjunyoung.notion.site/Git-Convention-666b70d9ca59445aa892d5a0bbb0dd08?pvs=4)
+- [🤝 GIT 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%F0%9F%A4%9DGithub-Convention)
+
 ### 🅰️ Android
 
 ### 🅱️ Backend
