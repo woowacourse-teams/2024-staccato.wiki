@@ -7,7 +7,7 @@
 
 - [API 명세서]
 
-- [🤝 GIT 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%F0%9F%A4%9DGithub-Convention)
+- [🤝 GIT 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%F0%9F%A4%9D-Github-Convention)
 
 ### 🅰️ Android
 
