@@ -189,3 +189,6 @@ prefix: 작업 제목
 ```
 💡 Squash and merge
 ```
+- pr merge 할 때 message 끝에 이슈 번호 붙이기
+    
+    ex) build: develop-be 브랜치의 CI 설정 #6 (#7)
