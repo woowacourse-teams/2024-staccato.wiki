@@ -6,17 +6,20 @@
 ```
 [main - develop - develop-{파트} - feature]
 ```
-
+- **main** : 항상 최신 상태로 관리한다. 이때, 최신 상태는 배포되어 있는 버전을 의미한다.
+    - tag 기능으로 배포 버전을 관리한다.
 - **develop** : 작업 시작 전 **origin** `develop` 에서 fetch, pull 받아서 **local** `develop` 최신화
     - `feature` 브랜치들이 모두 `develop` 브랜치에 merge 되었다면 QA를 진행한다.
-    - ~~release 브랜치를 통해 오류가 확인된다면 release 브랜치 내에서 수정을 진행한다.~~
+    - `develop-{파트}`의 통합 테스트를 `develop`에서 수행할 수 있다. 이를 통해 `main`을 안전하게 보호할 수 있다.
+    - `develop` 브랜치를 통해 오류가 확인된다면 `develop` 브랜치 내에서 수정을 진행한다.
     - QA와 테스트를 모두 통과했다면, 배포를 위해 `develop` 브랜치를 `main` 브랜치 쪽으로 merge한다.
     만일 `develop` 브랜치 내부에서 오류 수정이 진행되었을 경우 동기화를 위해 `develop-{파트}` 브랜치 쪽에도 merge를 진행한다.
 - **develop-{파트}** : 작업 시작 전 **origin** `develop`에서 fetch, pull 받아서 **local** `develop` 최신화
+    - Backend와 Android Commit 기록이 섞여서 생기는 불편함을 제거하기 위해 파트별 브랜치를 관리한다.
 - **feature** : 최신화된 **local** `develop` 에서 개인 `feature` branch를 생성해 작업 시작
 - 개인 작업 후 `feature` branch와 **local** `develop` branch를 merge한다.
 → **origin** `feature` branch로 push 후 작업 내용 확인한다.
-→ 작업 내용이 맞다면 origin `develop` branch로 PR(Pull Request)
+→ 작업 내용이 맞다면 origin `develop-{파트}` branch로 PR(Pull Request)
 
 ---
 
