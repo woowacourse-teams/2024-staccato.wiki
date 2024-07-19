@@ -3,7 +3,9 @@
 ![branch-flow](https://github.com/user-attachments/assets/79c44665-2536-4735-bd76-854a3c836056)
 
 ## 📢 Branch Workflow 
-### [main - develop - develop-{파트} - feature]
+```
+[main - develop - develop-{파트} - feature]
+```
 
 - **develop** : 작업 시작 전 **origin** `develop` 에서 fetch, pull 받아서 **local** `develop` 최신화
     - `feature` 브랜치들이 모두 `develop` 브랜치에 merge 되었다면 QA를 진행한다.
@@ -174,4 +176,6 @@ prefix: 작업 제목
 
 ### MERGE 방법
 
-###💡 Squash and merge
+```
+💡 Squash and merge
+```
