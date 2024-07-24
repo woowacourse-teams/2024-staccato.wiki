@@ -157,6 +157,9 @@ try {
     
 - Annotation은 `@DisplayName`, `@Test` 순서로 배치한다.
 - `DisplayName`은 문장 형식으로 작성한다.
+- static import를 사용한다.
+    - ex) `import static org.assertj.core.api.Assertions.*assertThat*;`
+          `assertThat(..)..`;
 
 ## 예외 메시지
 
