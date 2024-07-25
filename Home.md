@@ -15,6 +15,6 @@
 ## 🌐 Backend
 |리니(이예린)|카고(정민호)|폭포(이성주)|호티(윤주호)|
 |:---:|:---:|:---:|:---:|
-|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GMQUAT70-410e342eb43f-512" width="150" height="150">|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GMQV264E-f483078a2fc5-512" width="150" height="150">|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GRGE7DNH-cd8e7f5322b1-512" width="150" height="150">|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GUAX1PFD-0e000c1755a3-512" width="150" height="150">|
+|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GMQUAT70-410e342eb43f-512" width="150" height="150">|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GMQV264E-f483078a2fc5-512" width="150" height="150">|<img src="https://github.com/user-attachments/assets/210f3983-ac83-43a4-a5a2-0babe819aeca" width="150" height="150">|<img src="https://ca.slack-edge.com/TFELTJB7V-U06GUAX1PFD-0e000c1755a3-512" width="150" height="150">|
 |[linirini](https://github.com/linirini)|[devhoya97](https://github.com/devhoya97)|[BurningFalls](https://github.com/BurningFalls)|[Ho-Tea](https://github.com/Ho-Tea)|
 
