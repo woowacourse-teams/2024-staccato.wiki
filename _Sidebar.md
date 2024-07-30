@@ -22,6 +22,6 @@
 
 ### 🤪 우리들의 스타카토
 **개발카토**
-- 🫶 WooDangTang❕Tang❕ Huru𛲗Huru𛲇 Pair
+- 🫶 WooDangTang!Tang! Huru~Huru~ Pair
 
 **낭만카토**
