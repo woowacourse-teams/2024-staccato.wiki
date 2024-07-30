@@ -9,9 +9,19 @@
 
 - [🤝 GIT 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%F0%9F%A4%9D-Github-Convention)
 
+<br>
+
 ### 🅰️ Android
+
+<br>
 
 ### 🅱️ Backend
 - [⌨️ 코드 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%5BBE%5D-%EC%BD%94%EB%93%9C-%EC%BB%A8%EB%B2%A4%EC%85%98)
 
-### UdangTangTang Pair
+<br>
+
+### 🤪 우리들의 스타카토
+**개발카토**
+- 🫶 WooDangTang❕Tang❕ Huru𛲗Huru𛲇 Pair
+
+**낭만카토**
