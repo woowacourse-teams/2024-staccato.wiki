@@ -16,7 +16,7 @@
 
 - 하나의 자바 파일 내의 최상위 클래스는 하나여야 한다.
 - 클래스의 첫 줄과 마지막 줄에는 개행을 넣지 않는다.
-- 클래스는 반드시 하나의 역할을 해야한다.
+- ~~클래스는 반드시 하나의 역할을 해야한다.~~
 
 ## 메소드
 
@@ -35,6 +35,18 @@
 - 사용되는 메소드는 사용하는 메소드와 최대한 가까운 위치에 있어야한다.
     - 단, A메소드를 사용하는 메소드가 여러 개일경우, A메소드는 마지막으로 사용한 메소드 아래에 위치시킨다.
 - 메소드의 파라미터는 3개를 넘기지 않도록 노력한다.
+- 메서드의 파라미터가 길어질 경우 파라미터마다 개행한다.
+    - 파라미터에 붙는 애너테이션 사이에는 개행하지 않는다.
+    
+    ```java
+        @GetMapping
+        public ResponseEntity<TravelResponses> readAllTravels(
+                @MemberId Long memberId,
+                @RequestParam(value = "year", required = false) Integer year
+        ) {
+            return ResponseEntity.ok(travelService.readAllTravels(memberId, year));
+        }
+    ```
 
 ## 중괄호
 
@@ -133,6 +145,107 @@ try {
 
 - 함수(또는 메서드)의 구현부가 10라인(한 줄은 ; 기준)을 넘어가지 않도록 구현한다. 단, 테스트 코드는 예외로 한다.
 - 함수(또는 메서드)가 한 가지 일만 잘 하도록 구현한다.
+
+## Swagger
+
+1. 인터페이스 분리
+    
+    Controller의 인터페이스를 분리하여 API 명세 작업을 한다.
+    
+    ex) `TravelController` → `TravelControllerDocs`
+    
+2. `@Schema`
+    - 클래스와 메서드 모두 붙여준다.
+    - 클래스에는 속성 값으로 `description`만 설정해준다.
+    - 메서드에는 속성 값으로 `example`만 설정해준다.
+    - 해당 애노테이션은 가장 상위에 붙여준다.
+3. 예외
+    - 전역적인 예외는 `GlobalExceptionHandler`에서 명시해준다.
+    - 도메인별 특정 예외는 `controllerDocs`에서 명시해준다.
+4. `Parameter`
+    
+    Path variable이나 Query String, ArgumentResolver에서 처리하는 인자에 대해 명시해준다.
+    
+    만약, 클라이언트 쪽에서 직접 전달하는 값이 아닌 경우(ex: ArgumentResolver나 Interceptor에서 처리하는 값) `Parameter(hidden=true)`를 설정해야한다.
+    
+5. 전역적인 default Media Type은 yml에서 설정했다.
+6. `@Tag` 
+    
+    `ControllerDocs`(클래스 레벨)에 `@Tag`를 붙여서 `name`과 `description` 속성을 설정한다.
+    
+
+ 
+
+### 예시 코드
+
+```java
+@Schema(description = "여행 상세를 생성/수정하기 위한 요청 형식입니다.")
+public record TravelRequest(
+        @Schema(example = "http://example.com/london.png")
+        String travelThumbnail,
+        @Schema(example = "런던 여행")
+        @NotNull(message = "여행 제목을 입력해주세요.")
+        @Size(max = 30, message = "제목의 최대 허용 글자수는 공백 포함 30자입니다.")
+        String travelTitle,
+        @Schema(example = "런던 시내 탐방")
+        @Size(max = 500, message = "내용의 최대 허용 글자수는 공백 포함 500자입니다.")
+        String description,
+        @Schema(example = "2024-07-27")
+        @NotNull(message = "여행 시작 날짜를 입력해주세요.")
+        @DateTimeFormat(pattern = "yyyy-MM-dd")
+        LocalDate startAt,
+        @Schema(example = "2024-07-29")
+        @NotNull(message = "여행 끝 날짜를 입력해주세요.")
+        @DateTimeFormat(pattern = "yyyy-MM-dd")
+        LocalDate endAt) {
+    public Travel toTravel() {
+        return Travel.builder()
+                .thumbnailUrl(travelThumbnail)
+                .title(travelTitle)
+                .description(description)
+                .startAt(startAt)
+                .endAt(endAt)
+                .build();
+    }
+}
+```
+
+```java
+@Tag(name = "Travel", description = "Travel API")
+public interface TravelControllerDocs {
+		...
+    @Operation(summary = "여행 상세 수정", description = "여행 상세 정보(제목, 내용, 기간)를 수정합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(description = "여행 상세 수정 성공", responseCode = "200"),
+            @ApiResponse(description = """
+                    <발생 가능한 케이스>
+                                        
+                    (1) 필수 값(여행 제목, 기간)이 누락되었을 때
+                                        
+                    (2) 날짜 형식(yyyy-MM-dd)이 잘못되었을 때
+                                        
+                    (3) 제목이 공백 포함 30자를 초과했을 때
+                                        
+                    (4) 내용이 공백 포함 500자를 초과했을 때
+                                        
+                    (5) 기간 설정이 잘못되었을 때
+                                        
+                    (6) 변경하려는 여행 기간이 이미 존재하는 방문 기록을 포함하지 않을 때
+                                        
+                    (7) 수정하려는 여행이 존재하지 않을 때
+                                        
+                    (8) Path Variable 형식이 잘못되었을 때
+                    """,
+                    responseCode = "400")
+    })
+    ResponseEntity<Void> updateTravel(
+            @Parameter(description = "여행 상세 ID") Long travelId,
+            TravelRequest travelRequest,
+            @Parameter(hidden = true) Long memberId);
+    ...
+}
+
+```
 
 ## 테스트
 
