@@ -17,6 +17,19 @@
 - 하나의 자바 파일 내의 최상위 클래스는 하나여야 한다.
 - 클래스의 첫 줄과 마지막 줄에는 개행을 넣지 않는다.
 - ~~클래스는 반드시 하나의 역할을 해야한다.~~
+- 클래스(레코드)의 필드는 애너테이션과 필드 사이에 개행한다.
+
+```java
+public record Spot(
+        @Column(nullable = false)
+        String address,
+        @Column(nullable = false, columnDefinition = "DECIMAL(16, 14)")
+        BigDecimal latitude,
+        @Column(nullable = false, columnDefinition = "DECIMAL(17, 14)")
+        BigDecimal longitude
+) {
+}
+```
 
 ## 메소드
 
@@ -95,6 +108,9 @@
 ## 콤마
 
 - 모든 콤마 뒤에는 `space-bar` 를 사용한다.
+## 변수
+
+- 꼭 필요한 경우에만 Wrapper 타입을 사용하고, 최대한 원시 타입을 쓴다.
 
 ## 네이밍
 
@@ -273,6 +289,7 @@ public interface TravelControllerDocs {
 - static import를 사용한다.
     - ex) `import static org.assertj.core.api.Assertions.*assertThat*;`
           `assertThat(..)..`;
+- 검증부가 2줄 이상이라면 assertAll을 사용한다.
 
 ## 예외 메시지
 
