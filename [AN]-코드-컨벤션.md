@@ -198,3 +198,61 @@
   val NAMES = listOf("Alice", "Bob")
   val EMPTY_ARRAY = arrayOf()
   ```
+
+<br>
+
+
+# 🆇 XML Convention
+
+## xml IDs <What>
+
+**CamelCase의 대문자를 축약**한 형태
+단, 축약해서 한 글자라면 풀네임 작성
+ ex) TextView → `tv` , Space → `space` 
+
+View | 축약형
+-- | --
+TextView | tv_
+ImageView | iv_
+CheckBox | cb_
+RecyclerView | rv_
+EditText | et_
+ProgressBar | pb_
+FrameLayout | frame_
+TableLayout | table_
+TabLayout | tab_
+NestedScrollView | nsv_
+Space | space_
+Switch | switch_
+AbcDeFgh | adf_
+Abcdef | abcdef_
+MyCustomView | my_custom_view
+YourView | your_view
+Button | btn_
+
+**예외**
+
+- View의 이름에 Material, AppCompat이 있다면 이는 생략
+  - ex) MaterialToolbar → `toolbar`
+- View의 이름이 Toolbar, Divider 와 같이 1개의 대문자만 존재한다면 풀네임 작성
+단, Button은 btn으로 작성
+  - ex) Divider → `divider` , Button → `btn`
+- Layout View의 경우 Layout 글자는 생략하고 종류 이름만 작성
+  - ex) FrameLayout → `frame`
+
+<br>
+
+## Resource Naming
+
+<img width="456" alt="image" src="https://github.com/user-attachments/assets/09ae4abb-6adf-436b-915f-4a63bb14d112">  
+
+<br>
+<br>
+
+<img width="621" alt="image" src="https://github.com/user-attachments/assets/aa1df33c-a18e-4eed-9ea1-cb04302dd8b4">
+
+<br>
+<br>
+
+<img width="1148" alt="image" src="https://github.com/user-attachments/assets/d1477e1e-fa89-460d-8883-ca7a48709561">
+
