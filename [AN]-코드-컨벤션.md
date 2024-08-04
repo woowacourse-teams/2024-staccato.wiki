@@ -73,27 +73,27 @@
 
     > ### 📂 presentation
     - **Handler**
-        - 화면명 + Handler
+      - 화면명 + Handler
 
-          ```kotlin
-          // ex) TravelFragment.kt에 사용되는 Handler
-          interface TravelHandler { ... }
-          ```
+        ```kotlin
+        // ex) TravelFragment.kt에 사용되는 Handler
+        interface TravelHandler { ... }
+        ```
 
-      - **UiModel**
-        - 화면명 + UiModel
+    - **UiModel**
+      - 화면명 + UiModel
 
-          ```kotlin
-          // ex) TravelFragment.kt에 사용되는 UiModel
-          data class TravelUiModel(...)
-          ```
+        ```kotlin
+        // ex) TravelFragment.kt에 사용되는 UiModel
+        data class TravelUiModel(...)
+        ```
 
-      - **ViewModel**
-        - 화면명 + ViewModel
+    - **ViewModel**
+      - 화면명 + ViewModel
 
-          ```kotlin
-          data class TravelViewModel(...)
-          ```
+        ```kotlin
+        data class TravelViewModel(...)
+        ```
 
     > ### common
     - **Mapper**
@@ -173,7 +173,8 @@
       ``` 
 
     > ### ViewModel
-    - 서버에서 데이터를 불러올 때
+    - **서버에서 데이터를 불러올 때**
+
         ```kotlin
         fun fetchXXX(...)
         ``` 
