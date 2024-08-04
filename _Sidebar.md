@@ -12,6 +12,7 @@
 <br>
 
 ### 🅰️ Android
+-[⌨️ 코드 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%5BAN%5D-%EC%BD%94%EB%93%9C-%EC%BB%A8%EB%B2%A4%EC%85%98)
 
 <br>
 
