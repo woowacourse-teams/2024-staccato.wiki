@@ -13,7 +13,7 @@
 
 ### 🅰️ Android
 - [⌨️ 코드 컨벤션](https://github.com/woowacourse-teams/2024-staccato/wiki/%5BAN%5D-%EC%BD%94%EB%93%9C-%EC%BB%A8%EB%B2%A4%EC%85%98)
-
+- [🚀 SDK 버전 선택 및 이유](https://github.com/woowacourse-teams/2024-staccato/wiki/%5BAN%5D-SDK-%EB%B2%84%EC%A0%84-%EC%84%A0%ED%83%9D-%EB%B0%8F-%EC%9D%B4%EC%9C%A0)
 <br>
 
 ### 🅱️ Backend
