@@ -441,3 +441,11 @@ class MemoryRemoteDataSource
             )
     }
 ```
+
+<br>
+
+## 참고자료
+- [Modeling Retrofit Responses With Sealed Classes and Coroutines](https://proandroiddev.com/modeling-retrofit-responses-with-sealed-classes-and-coroutines-9d6302077dfe)  
+- [Network 응답 처리, 이렇게 해보는건 어떤가요?: CallAdapter / Wrapper Class](https://blog.pfct.co.kr/network-calladapter-wrapper-class/)  
+- [Retrofit에서 API 성공/에러가 분리된 응답으로 반환하는 Custom Adapter 만들기](https://pluu.github.io/blog/android/2023/04/29/custom-calladapter-factory/)  
+- [Retrofit에 CallAdapter를 적용하는 법](https://medium.com/shdev/retrofit%EC%97%90-calladapter%EB%A5%BC-%EC%A0%81%EC%9A%A9%ED%95%98%EB%8A%94-%EB%B2%95-853652179b5b)
