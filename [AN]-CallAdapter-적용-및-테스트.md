@@ -1,0 +1,216 @@
+## 적용 계기
+DataSource 내의 네트워크 통신 메서드마다 `handleApiResponse` 로 감싸줘야하는 게 불편하게 느껴졌다.  
+**_DataSource가 `ApiResponseHandler`에 대한 의존성을 가질 뿐만 아니라, API 응답 처리에 대한 책임도 갖고 있었다._**
+
+이런 문제점을 해결하기 위해 CallAdapter를 적용하게 되었다.
+
+`CallAdapter 적용 전 DataSource`
+```kotlin
+class MemoryRemoteDataSource
+    @Inject
+    constructor(
+        private val memoryApiService: MemoryApiService,
+    ) : MemoryDataSource {
+        override suspend fun getMemory(memoryId: Long): ResponseResult<MemoryResponse> =
+            handleApiResponse { memoryApiService.getMemory(memoryId) }
+
+        override suspend fun getMemories(currentDate: String?): ResponseResult<MemoriesResponse> =
+            handleApiResponse { memoryApiService.getMemories(currentDate) }
+
+        override suspend fun createMemory(newMemory: NewMemory): ResponseResult<MemoryCreationResponse> =
+            handleApiResponse {
+                memoryApiService.postMemory(newMemory.toDto())
+            }
+
+        override suspend fun updateMemory(
+            memoryId: Long,
+            newMemory: NewMemory,
+        ): ResponseResult<Unit> =
+            handleApiResponse {
+                memoryApiService.putMemory(memoryId, newMemory.toDto())
+            }
+
+        override suspend fun deleteMemory(memoryId: Long): ResponseResult<Unit> =
+            handleApiResponse {
+                memoryApiService.deleteMemory(
+                    memoryId,
+                )
+            }
+    }
+```
+
+<br>
+<br>
+
+## CallAdapter 알아보기
+
+### 1️⃣ CallAdapter
+
+```kotlin
+
+class ApiResultCallAdapter(
+    private val resultType: Type,
+) : CallAdapter<Type, Call<ApiResult<Type>>> {
+    override fun responseType(): Type = resultType
+    
+    override fun adapt(call: Call<Type>): Call<ApiResult<Type>> = ApiResultCall(call)
+}
+```
+**`CallAdapter란?`**
+> Adapts a Call with response type R into the type of T. Instances are created by a factory which is installed into the Retrofit instance.
+- `CallAdapte<R, T>`는 `Call<R>`을 T로 반환해주는 interface 이다.
+    - 따라서 `Call<Type>`을 `Call<ApiResult<Type>>`으로 반환해준다.
+- 인스턴스는 Retrofit 인스턴스 안에 설치된 factory에 의해 생성된다.
+
+**`fun responseType(): Type 이란?`**
+
+> Returns the value type that this adapter uses when converting the HTTP response body to a Java object. For example, the response type for Call<Repo> is Repo. This type is used to prepare the call passed to #adapt.
+
+- Http 응답 본문을 Java 객체로 변환할 때 이 어댑터가 사용하는 값 타입을 반환한다.
+- 예를 들어 Call<Repo>에 대한 responseType의 반환값은 Repo에 대한 타입이다.
+- 이 타입은 adapter에 전달된 call을 준비하는 데 사용된다.
+
+**`fun adapt(call: Call<Type>) 이란?`**
+
+> Returns an instance of T which delegates to call. For example, given an instance for a hypothetical utility, Async, this instance would return a new Async<R> which invoked call when run.
+
+- 메서드의 파라미터로 받은 call에게 작업을 위임하는 T 타입 인스턴스를 반환하는 메서드이다.
+- 즉, adapt는 `Call<T>`를 `Call<ApiResult<T>>`로 변환시켜 주는 역할이다.
+- 이러한 변환 과정은 CallAdapter가 아닌 Call 객체 내부에서 위임받아 진행한다.
+
+<br>
+
+### 2️⃣ CallAdapterFactory
+```kotlin
+class ApiResultCallAdapterFactory : CallAdapter.Factory() {
+    override fun get(
+        returnType: Type,
+        annotations: Array<out Annotation>,
+        retrofit: Retrofit,
+    ): CallAdapter<*, *>? {
+	// returnType의 기본 클래스 타입이 Call인지 확인
+        if (getRawType(returnType) != Call::class.java) {
+            return null
+        }
+
+	// returnType에서 첫 번째 제네릭 인자를 얻어 ApiResult 타입인지 확인
+        val callType = getParameterUpperBound(0, returnType as ParameterizedType)
+        if (getRawType(callType) != ApiResult::class.java) {
+            return null
+        }
+        
+	// ApiResult의 제네릭 인자를 얻어서 CallAdapter를 생성
+        val resultType = getParameterUpperBound(0, callType as ParameterizedType)
+        return ApiResultCallAdapter(resultType)
+    }
+
+    companion object {
+        fun create(): ApiResultCallAdapterFactory = ApiResultCallAdapterFactory()
+    }
+}
+```
+
+**`CallAdapterFactory란?`**
+> Creates CallAdapter instances based on the return type of the service interface methods.
+- CallAdapter의 인스턴스를 생성한다.
+
+**`fun get(returnType: Type, annotations: Array<out Annotation>, retrofit: Retrofit) 이란?`**
+
+> Returns a call adapter for interface methods that return returnType, or null if it cannot be handled by this factory.
+- returnType을 반환하는 인터페이스 메서드에 대한 CallAdapter를 반환한다.
+- 해당 팩토리에서 처리할 수 없는 경우 null을 반환해준다.
+
+**`fun getRawType(type: Type)이란?`**
+> Extract the raw class type from type. For example, the type representing List<? extends Runnable> returns List.class.
+- type의 기본 클래스 타입을 추출한다.
+
+**`fun getParameterUpperBound(type: Type)란?`**
+> Extract the upper bound of the generic parameter at index from type. For example, index 1 of Map<String, ? extends Runnable> returns Runnable.
+- `type`에서 특정 위치(index)의 제네릭 타입이 어떤 타입까지 확장(상한)될 수 있는지를 알려준다.
+- 예를 들어, `Map<String, ? extends Runnable>`에서 두 번째 제네릭 타입(인덱스 1)은 `Runnable`을 상한으로 가지고 있으니, 결과적으로 `Runnable` 타입을 반환한다.
+
+<br>
+
+### 3️⃣ Call
+```kotlin
+class ApiResultCall<T : Any>(
+    private val proxy: Call<T>,
+) : Call<ApiResult<T>> {
+    override fun enqueue(callback: retrofit2.Callback<ApiResult<T>>) {
+        proxy.enqueue(
+            object : retrofit2.Callback<T> {
+                override fun onResponse(
+                    call: Call<T>,
+                    response: Response<T>,
+                ) {
+                    val networkResult = handleApiResponse { response }
+                    callback.onResponse(this@ApiResultCall, Response.success(networkResult))
+                }
+
+                override fun onFailure(
+                    call: Call<T>,
+                    t: Throwable,
+                ) {
+                    val networkResult = Exception<T>(t)
+                    callback.onResponse(this@ApiResultCall, Response.success(networkResult))
+                }
+            },
+        )
+    }
+
+    override fun execute(): Response<ApiResult<T>> = throw NotImplementedError()
+
+    override fun clone(): Call<ApiResult<T>> = ApiResultCall(proxy.clone())
+
+    override fun isExecuted(): Boolean = proxy.isExecuted
+
+    override fun cancel() {
+        proxy.cancel()
+    }
+
+    override fun isCanceled(): Boolean = proxy.isCanceled
+
+    override fun request(): Request = proxy.request()
+
+    override fun timeout(): Timeout = proxy.timeout()
+}
+```
+**`Call이란?`**
+> An invocation of a Retrofit method that sends a request to a webserver and returns a response.
+
+- 웹 서버에 요청을 보내고 응답을 반환하는 객체이다.
+- CallAdapter의 adapt 메서드는 기존의 `Call<T>`을 파라미터로 받아 `Call<ApiResult<T>>`로 래핑한 인스턴스를 반환한다. 
+- 이를 위해 `Call<ApiResult<T>>`을 구현하는 Custom Call을 정의해야 한다.
+
+Call 객체는 `enqueue`, `execute`, `clone`, `isExecuted` 등 다양한 메서드를 가지고 있다. 이중에서 `enqueue`, `execute`만 주의 깊게 보면 된다.  
+`clone`, `isExecuted` 등과 같은 메서드는 기존 Call 객체가 제공하는 메서드들을 활용하면 된다.  
+
+
+```kotlin
+    override fun enqueue(callback: retrofit2.Callback<ApiResult<T>>) {
+        proxy.enqueue(
+            object : retrofit2.Callback<T> {
+                override fun onResponse(
+                    call: Call<T>,
+                    response: Response<T>,
+                ) {
+                    // 중요!
+                    val networkResult: ApiResult<T> = handleApiResponse { response }
+                    callback.onResponse(this@ApiResultCall, Response.success(networkResult))
+                }
+
+                override fun onFailure(
+                    call: Call<T>,
+                    t: Throwable,
+                ) {
+                    val networkResult = Exception<T>(t)
+                    callback.onResponse(this@ApiResultCall, Response.success(networkResult))
+                }
+            },
+        )
+    }
+```
+
+응답 분석 결과에 따라 ApiResult를 생성해주던 작업을 CustomCall의 enqueue 내에서 직접해서 callback에 전달하면 된다.  
+**_여기서 DataSource 내의 네트워크 통신 메서드마다 handleApiResponse를 사용해야하는 불편함을 해소할 수 있다!_**
+<br>
