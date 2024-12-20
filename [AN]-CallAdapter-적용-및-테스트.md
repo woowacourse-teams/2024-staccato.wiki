@@ -216,6 +216,19 @@ Call 객체는 `enqueue`, `execute`, `clone`, `isExecuted` 등 다양한 메서�
 응답 분석 결과에 따라 ApiResult를 생성해주던 작업을 CustomCall의 enqueue 내에서 직접해서 callback에 전달하면 된다.  
 **_여기서 DataSource 내의 네트워크 통신 메서드마다 handleApiResponse를 사용해야하는 불편함을 해소할 수 있다!_**
 
+Call, CallAdapter, CallAdapterFactory 구현이 끝났다면 Retrofit에 구현한 CallAdapterFactory를 적용해주면 된다.
+`
+``kotlin
+private val provideRetrofit =
+    Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .client(provideHttpClient)
+        .addConverterFactory(
+            jsonBuilder.asConverterFactory("application/json".toMediaType()),
+        )
+        .addCallAdapterFactory(ApiResultCallAdapterFactory.create()) // CallAdapterFactory 적용
+        .build()
+```
 <br>
 
 ## CallAdapter 동작 검증 테스트
