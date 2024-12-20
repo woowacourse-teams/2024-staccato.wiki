@@ -213,4 +213,216 @@ Call 객체는 `enqueue`, `execute`, `clone`, `isExecuted` 등 다양한 메서�
 
 응답 분석 결과에 따라 ApiResult를 생성해주던 작업을 CustomCall의 enqueue 내에서 직접해서 callback에 전달하면 된다.  
 **_여기서 DataSource 내의 네트워크 통신 메서드마다 handleApiResponse를 사용해야하는 불편함을 해소할 수 있다!_**
+
 <br>
+
+## CallAdapter 동작 검증 테스트
+dev 앱에서 오류가 발생하는 상황을 만들어 CallAdapter가 정상적으로 동작하는 지 확인하고 싶었으나 오류가 발생하는 상황을 만들어내기가 쉽지 않았다.   
+
+유효하지 않은 형식은 서버로 요청을 보낼 수 없도록 최대한 막아뒀기 때문이다.  
+ex) 필수 입력값 미입력 시 버튼 비활성화 등..
+
+그래서 테스트가 필요하다고 느꼈다. 
+
+### MockWebServer를 활용해 테스트를 작성한 이유
+서버의 응답을 CallAdapter가 올바르게 처리하는지만 확인하면 되기 때문에 실제 서버에 요청을 보낼 필요는 없다고 판단했다.  
+또한, 실제 서버로 요청을 보내면 데이터가 계속 쌓이게 되어 이를 피하고자 MockWebServer를 활용했다. 
+
+응답을 가상으로 설정한 후에 ApiService 메서드의 반환값이 응답 결과에 따라 올바르게 반환 되는지 검증했다.  
+테스트는 HTTP status code별로 시나리오를 생각해 작성했다.
+
+`CallAdapter 테스트`
+```kotlin
+@ExperimentalCoroutinesApi
+@ExtendWith(CoroutinesTestExtension::class)
+class ApiResultCallAdapterTest {
+    private val mockWebServer = MockWebServer()
+
+    private lateinit var memoryApiService: MemoryApiService
+    private lateinit var imageApiService: ImageApiService
+    private lateinit var commentApiService: CommentApiService
+
+    @BeforeEach
+    fun setUp() {
+        mockWebServer.start()
+
+        val retrofit = buildRetrofitFor(mockWebServer)
+        memoryApiService = retrofit.create(MemoryApiService::class.java)
+        imageApiService = retrofit.create(ImageApiService::class.java)
+        commentApiService = retrofit.create(CommentApiService::class.java)
+    }
+
+    @Test
+    fun `존재하는 카테고리를 조회하면 카테고리 조회에 성공한다`() {
+        val success: MockResponse =
+            createMockResponse(
+                code = 200,
+                body = createMemoryResponse(),
+            )
+        mockWebServer.enqueue(success)
+
+        runTest {
+            val actual: ApiResult<MemoryResponse> =
+                memoryApiService.getMemory(memoryId = 1)
+
+            assertTrue(actual is Success)
+        }
+    }
+
+    @Test
+    fun `유효한 형식의 카테고리로 생성을 요청하면 카테고리 생성에 성공한다`() {
+        val success: MockResponse =
+            createMockResponse(
+                code = 201,
+                body = createMemoryCreationResponse(),
+            )
+        mockWebServer.enqueue(success)
+
+        runTest {
+            val actual: ApiResult<MemoryCreationResponse> =
+                memoryApiService.postMemory(createValidMemoryRequest())
+
+            assertTrue(actual is Success)
+        }
+    }
+
+    @Test
+    fun `유효하지 않은 형식의 카테고리로 생성을 요청하면 오류가 발생한다`() {
+        val serverError: MockResponse =
+            createMockResponse(
+                code = 400,
+                body = createErrorBy400(),
+            )
+        mockWebServer.enqueue(serverError)
+
+        runTest {
+            val actual: ApiResult<MemoryCreationResponse> =
+                memoryApiService.postMemory(createInvalidMemoryRequest())
+
+            assertTrue(actual is ServerError)
+        }
+    }
+
+    @Test
+    fun `인증되지 않은 사용자가 카테고리 생성을 요청하면 오류가 발생한다`() {
+        val serverError: MockResponse =
+            createMockResponse(
+                code = 401,
+                body = createErrorBy401(),
+            )
+        mockWebServer.enqueue(serverError)
+
+        runTest {
+            val actual: ApiResult<MemoryCreationResponse> =
+                memoryApiService.postMemory(createValidMemoryRequest())
+
+            assertTrue(actual is ServerError)
+        }
+    }
+
+    @Test
+    fun `댓글 삭제를 요청한 사용자와 댓글 작성자의 인증 정보가 일치하지 않으면 오류가 발생한다`() {
+        val serverError: MockResponse =
+            createMockResponse(
+                code = 403,
+                body = createErrorBy403(),
+            )
+        mockWebServer.enqueue(serverError)
+
+        runTest {
+            val actual: ApiResult<Unit> =
+                commentApiService.deleteComment(commentId = 1)
+
+            assertTrue(actual is ServerError)
+        }
+    }
+
+    @Test
+    fun `20MB를 초과하는 사진을 업로드 요청하면 오류가 발생한다`() {
+        val serverError =
+            createMockResponse(
+                code = 413,
+                body = createErrorBy413(),
+            )
+        mockWebServer.enqueue(serverError)
+
+        runTest {
+            val actual: ApiResult<ImageResponse> =
+                imageApiService.postImage(imageFile = createFakeImageFile())
+
+            assertTrue(actual is ServerError)
+        }
+    }
+
+    @Test
+    fun `카테고리 생성 요청 중 서버 장애가 생기면 오류가 발생한다`() {
+        val serverError =
+            createMockResponse(
+                code = 500,
+                body = createErrorBy500(),
+            )
+        mockWebServer.enqueue(serverError)
+
+        runTest {
+            val actual: ApiResult<MemoryCreationResponse> =
+                memoryApiService.postMemory(createValidMemoryRequest())
+
+            assertTrue(actual is ServerError)
+        }
+    }
+
+    @Test
+    fun `카테고리 생성 요청 중 서버의 응답이 없다면 예외가 발생한다`() {
+        mockWebServer.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+
+        runTest {
+            val actual: ApiResult<MemoryCreationResponse> =
+                memoryApiService.postMemory(createValidMemoryRequest())
+
+            assertTrue(actual is Exception)
+        }
+    }
+
+    @AfterEach
+    fun tearDown() {
+        mockWebServer.shutdown()
+    }
+}
+
+```
+
+<br>
+
+## 결과
+
+> 데이터 레이어가 ApiResponseHandler에 대한 의존성을 가질 뿐만 아니라, API 응답 처리에 대한 책임도 갖고 있다.
+> 
+- 위 책임을 CallAdapter에게 위임하여 데이터 레이어와 `ApiResponseHandler` 사이의 의존성을 제거했다.
+
+`CallAdapter 적용 후 DataSource`
+```kotlin
+class MemoryRemoteDataSource
+    @Inject
+    constructor(
+        private val memoryApiService: MemoryApiService,
+    ) : MemoryDataSource {
+        override suspend fun getMemory(memoryId: Long): ApiResult<MemoryResponse> = memoryApiService.getMemory(memoryId)
+
+        override suspend fun getMemories(currentDate: String?): ApiResult<MemoriesResponse> = memoryApiService.getMemories(currentDate)
+
+        override suspend fun createMemory(newMemory: NewMemory): ApiResult<MemoryCreationResponse> =
+            memoryApiService.postMemory(
+                newMemory.toDto(),
+            )
+
+        override suspend fun updateMemory(
+            memoryId: Long,
+            newMemory: NewMemory,
+        ): ApiResult<Unit> = memoryApiService.putMemory(memoryId, newMemory.toDto())
+
+        override suspend fun deleteMemory(memoryId: Long): ApiResult<Unit> =
+            memoryApiService.deleteMemory(
+                memoryId,
+            )
+    }
+```
