@@ -43,6 +43,8 @@ class MemoryRemoteDataSource
 <br>
 
 ## CallAdapter 알아보기
+> CallAdapter는 Retrofit2에서 지원하는 기능이다. Retrofit은 HTTP 요청 및 응답을 처리하기 위해 기본적으로 Call<T> 타입을 사용한다.  
+CallAdapter는 이 기본 타입(Call<T>)을 다른 타입으로 변환할 수 있도록 도와주는 역할을 한다. 
 
 ### 1️⃣ CallAdapter
 
