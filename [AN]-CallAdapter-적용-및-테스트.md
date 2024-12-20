@@ -58,7 +58,7 @@ class ApiResultCallAdapter(
 ```
 **`CallAdapter란?`**
 > Adapts a Call with response type R into the type of T. Instances are created by a factory which is installed into the Retrofit instance.
-- `CallAdapte<R, T>`는 `Call<R>`을 T로 반환해주는 interface 이다.
+- `CallAdapter<R, T>`는 `Call<R>`을 T로 반환해주는 interface 이다.
     - 따라서 `Call<Type>`을 `Call<ApiResult<Type>>`으로 반환해준다.
 - 인스턴스는 Retrofit 인스턴스 안에 설치된 factory에 의해 생성된다.
 
