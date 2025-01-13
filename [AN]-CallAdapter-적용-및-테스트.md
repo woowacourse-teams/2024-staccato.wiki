@@ -1,3 +1,8 @@
+## PR 링크
+[CallAdapter 적용 및 검증 테스트 작성](https://github.com/woowacourse-teams/2024-staccato/pull/574)
+
+<br>
+
 ## 적용 계기
 DataSource 내의 네트워크 통신 메서드마다 `handleApiResponse` 로 감싸줘야하는 게 불편하게 느껴졌다.  
 **_DataSource가 `ApiResponseHandler`에 대한 의존성을 가질 뿐만 아니라, API 응답 처리에 대한 책임도 갖고 있었다._**
