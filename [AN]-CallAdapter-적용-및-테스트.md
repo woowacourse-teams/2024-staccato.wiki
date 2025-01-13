@@ -415,9 +415,9 @@ class ApiResultCallAdapterTest {
 
 ## 결과
 
-> 데이터 레이어가 ApiResponseHandler에 대한 의존성을 가질 뿐만 아니라, API 응답 처리에 대한 책임도 갖고 있다.
+> DataSource가 ApiResponseHandler에 대한 의존성을 가질 뿐만 아니라, API 응답 처리에 대한 책임도 갖고 있다.
 > 
-- 위 책임을 CallAdapter에게 위임하여 데이터 레이어와 `ApiResponseHandler` 사이의 의존성을 제거했다.
+- 위 책임을 CallAdapter에게 위임하여 DataSource와 `ApiResponseHandler` 사이의 의존성을 제거했다.
 
 `CallAdapter 적용 후 DataSource`
 ```kotlin
