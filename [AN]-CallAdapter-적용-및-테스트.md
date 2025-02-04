@@ -256,58 +256,54 @@ ex) 필수 입력값 미입력 시 버튼 비활성화 등..
 @ExperimentalCoroutinesApi
 @ExtendWith(CoroutinesTestExtension::class)
 class ApiResultCallAdapterTest {
-    private val mockWebServer = MockWebServer()
+    private val mockWebServer: MockWebServer = MockWebServer()
 
-    private lateinit var memoryApiService: MemoryApiService
     private lateinit var imageApiService: ImageApiService
-    private lateinit var commentApiService: CommentApiService
+    private lateinit var fakeApiService: FakeApiService
 
     @BeforeEach
     fun setUp() {
         mockWebServer.start()
 
-        val retrofit = buildRetrofitFor(mockWebServer)
-        memoryApiService = retrofit.create(MemoryApiService::class.java)
+        retrofit = buildRetrofitFor(mockWebServer)
         imageApiService = retrofit.create(ImageApiService::class.java)
-        commentApiService = retrofit.create(CommentApiService::class.java)
+        fakeApiService = retrofit.create(FakeApiService::class.java)
     }
 
     @Test
-    fun `존재하는 카테고리를 조회하면 카테고리 조회에 성공한다`() {
+    fun `존재하는 데이터를 조회하면 데이터 조회에 성공한다`() {
         val success: MockResponse =
             createMockResponse(
                 code = 200,
-                body = createMemoryResponse(),
+                body = createGetResponse(),
             )
         mockWebServer.enqueue(success)
 
         runTest {
-            val actual: ApiResult<MemoryResponse> =
-                memoryApiService.getMemory(memoryId = 1)
+            val actual: ApiResult<GetResponse> = fakeApiService.get(id = 1)
 
-            assertTrue(actual is Success)
+            assertThat(actual).isInstanceOf(Success::class.java)
         }
     }
 
     @Test
-    fun `유효한 형식의 카테고리로 생성을 요청하면 카테고리 생성에 성공한다`() {
+    fun `유효한 형식의 데이터로 생성을 요청하면 데이터 생성에 성공한다`() {
         val success: MockResponse =
             createMockResponse(
                 code = 201,
-                body = createMemoryCreationResponse(),
+                body = createPostResponse(),
             )
         mockWebServer.enqueue(success)
 
         runTest {
-            val actual: ApiResult<MemoryCreationResponse> =
-                memoryApiService.postMemory(createValidMemoryRequest())
+            val actual: ApiResult<PostResponse> = fakeApiService.post(request = createValidRequest())
 
-            assertTrue(actual is Success)
+            assertThat(actual).isInstanceOf(Success::class.java)
         }
     }
 
     @Test
-    fun `유효하지 않은 형식의 카테고리로 생성을 요청하면 오류가 발생한다`() {
+    fun `유효하지 않은 형식의 데이터로 생성을 요청하면 오류가 발생한다`() {
         val serverError: MockResponse =
             createMockResponse(
                 code = 400,
@@ -316,15 +312,14 @@ class ApiResultCallAdapterTest {
         mockWebServer.enqueue(serverError)
 
         runTest {
-            val actual: ApiResult<MemoryCreationResponse> =
-                memoryApiService.postMemory(createInvalidMemoryRequest())
+            val actual: ApiResult<PostResponse> = fakeApiService.post(request = createInvalidRequest())
 
-            assertTrue(actual is ServerError)
+            assertThat(actual).isInstanceOf(ServerError::class.java)
         }
     }
 
     @Test
-    fun `인증되지 않은 사용자가 카테고리 생성을 요청하면 오류가 발생한다`() {
+    fun `인증되지 않은 사용자가 데이터 생성을 요청하면 오류가 발생한다`() {
         val serverError: MockResponse =
             createMockResponse(
                 code = 401,
@@ -333,15 +328,14 @@ class ApiResultCallAdapterTest {
         mockWebServer.enqueue(serverError)
 
         runTest {
-            val actual: ApiResult<MemoryCreationResponse> =
-                memoryApiService.postMemory(createValidMemoryRequest())
+            val actual: ApiResult<PostResponse> = fakeApiService.post(request = createValidRequest())
 
-            assertTrue(actual is ServerError)
+            assertThat(actual).isInstanceOf(ServerError::class.java)
         }
     }
 
     @Test
-    fun `댓글 삭제를 요청한 사용자와 댓글 작성자의 인증 정보가 일치하지 않으면 오류가 발생한다`() {
+    fun `데이터 삭제를 요청한 사용자와 데이터 작성자의 인증 정보가 일치하지 않으면 오류가 발생한다`() {
         val serverError: MockResponse =
             createMockResponse(
                 code = 403,
@@ -350,15 +344,14 @@ class ApiResultCallAdapterTest {
         mockWebServer.enqueue(serverError)
 
         runTest {
-            val actual: ApiResult<Unit> =
-                commentApiService.deleteComment(commentId = 1)
+            val actual: ApiResult<Unit> = fakeApiService.delete(id = 1)
 
-            assertTrue(actual is ServerError)
+            assertThat(actual).isInstanceOf(ServerError::class.java)
         }
     }
 
     @Test
-    fun `20MB를 초과하는 사진을 업로드 요청하면 오류가 발생한다`() {
+    fun `서버의 제한 용량을 초과하는 사진을 업로드하면 오류가 발생한다`() {
         val serverError =
             createMockResponse(
                 code = 413,
@@ -367,15 +360,14 @@ class ApiResultCallAdapterTest {
         mockWebServer.enqueue(serverError)
 
         runTest {
-            val actual: ApiResult<ImageResponse> =
-                imageApiService.postImage(imageFile = createFakeImageFile())
+            val actual: ApiResult<ImageResponse> = imageApiService.postImage(imageFile = createFakeImageFile())
 
-            assertTrue(actual is ServerError)
+            assertThat(actual).isInstanceOf(ServerError::class.java)
         }
     }
 
     @Test
-    fun `카테고리 생성 요청 중 서버 장애가 생기면 오류가 발생한다`() {
+    fun `데이터 생성 요청 중 서버 장애가 생기면 오류가 발생한다`() {
         val serverError =
             createMockResponse(
                 code = 500,
@@ -384,22 +376,20 @@ class ApiResultCallAdapterTest {
         mockWebServer.enqueue(serverError)
 
         runTest {
-            val actual: ApiResult<MemoryCreationResponse> =
-                memoryApiService.postMemory(createValidMemoryRequest())
+            val actual: ApiResult<PostResponse> = fakeApiService.post(request = createValidRequest())
 
-            assertTrue(actual is ServerError)
+            assertThat(actual).isInstanceOf(ServerError::class.java)
         }
     }
 
     @Test
-    fun `카테고리 생성 요청 중 서버의 응답이 없다면 예외가 발생한다`() {
+    fun `데이터 생성 요청 중 서버의 응답이 없다면 예외가 발생한다`() {
         mockWebServer.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
 
         runTest {
-            val actual: ApiResult<MemoryCreationResponse> =
-                memoryApiService.postMemory(createValidMemoryRequest())
+            val actual: ApiResult<PostResponse> = fakeApiService.post(request = createValidRequest())
 
-            assertTrue(actual is Exception)
+            assertThat(actual).isInstanceOf(Exception::class.java)
         }
     }
 
@@ -408,7 +398,6 @@ class ApiResultCallAdapterTest {
         mockWebServer.shutdown()
     }
 }
-
 ```
 
 <br>
